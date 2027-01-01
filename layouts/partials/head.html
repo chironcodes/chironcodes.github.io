@@ -27,3 +27,9 @@
 {{ with .OutputFormats.Get "rss" }}
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
 {{ end }}
+
+{{ with .Site.Params.analyticsEndpoint }}
+{{ with resources.Get "js/analytics.js" | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-endpoint="{{ $.Site.Params.analyticsEndpoint }}"></script>
+{{ end }}
+{{ end }}

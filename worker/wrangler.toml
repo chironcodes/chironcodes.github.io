@@ -1,0 +1,28 @@
+name = "site-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+# Só responde em stats.adilton.com: sem endereço workers.dev que escape do login do painel.
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "stats.adilton.com", custom_domain = true }]
+
+[triggers]
+crons = ["17 6 * * *"]
+
+[vars]
+# localhost é o `hugo server`, usado para testar contra este Worker.
+ALLOWED_ORIGINS = "https://chironcodes.github.io,http://localhost:1313"
+IP_RETENTION_DAYS = "30"
+# Login do painel no Cloudflare Access. Não são segredos. Vazios, o painel fica fechado.
+ACCESS_TEAM = "cantos42"
+ACCESS_AUD = "590ea20d7c6bfefae586f90045beeda42faf0dc82750f8ed5b0ec60f8482d509"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "site-stats"
+database_id = "fcf30853-7d48-432d-8ea8-0b3e648cb2bd"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
