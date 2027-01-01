@@ -18,6 +18,8 @@ copyright = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_
   keywords = "Adilton Cantos, chironcodes, data engineering"
   images = ["og-image.png"]
   themeColor = "#252627"
+  # Liga a coleta de métricas (worker/). Apague a linha para desligar.
+  analyticsEndpoint = "https://stats.adilton.com/e"
   enableGlobalLanguageMenu = false
   dateform = "Jan 2, 2006"
   dateformShort = "Jan 2"

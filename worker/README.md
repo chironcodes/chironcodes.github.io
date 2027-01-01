@@ -35,8 +35,5 @@ Em `/painel/raw` dá para filtrar por data e baixar os dados em CSV ou JSON (at�
 
 O painel exige login pelo Cloudflare Access (`ACCESS_TEAM` e `ACCESS_AUD`).
 
-Falta, nesta ordem:
-
-1. Incluir no site o aviso de consentimento e a página de privacidade.
-2. Só então definir `analyticsEndpoint = "https://stats.adilton.com/e"` em
-   `[params]` no `hugo.toml` da raiz.
+A coleta no site publicado é ligada por `analyticsEndpoint`, no `hugo.toml` da
+raiz. Falta incluir no site o aviso de consentimento e a página de privacidade.
