@@ -6,18 +6,24 @@ mostra um painel em `/painel`. O IP é apagado depois de 30 dias.
 **Ainda em teste:** o site publicado não envia nada. O script só é incluído no
 `hugo server` (`config/development/hugo.toml`).
 
-## Testar localmente
+## Testar
+
+Na raiz do repositório, rode `hugo server` e abra
+http://localhost:1313/?utm_source=instagram&utm_campaign=bio. As visitas e os
+cliques vão para o Worker publicado e aparecem em
+https://stats.adilton.com/painel.
+
+Para mexer no Worker sem tocar nos dados publicados:
 
 ```bash
 cd worker
 npm install
 cp .dev.vars.example .dev.vars
 npm run dev        # Worker e banco locais, em http://localhost:8787
+HUGO_PARAMS_ANALYTICSENDPOINT=http://localhost:8787/e hugo server -s ..   # em outro terminal
 ```
 
-Em outro terminal, na raiz do repositório, rode `hugo server` e abra
-http://localhost:1313/?utm_source=instagram&utm_campaign=bio. O painel fica em
-http://localhost:8787/painel. `npm test` roda os testes.
+`npm test` roda os testes.
 
 ## Publicação
 

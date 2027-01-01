@@ -1,4 +1,5 @@
-# Vale só no `hugo server`. O site publicado não coleta métricas enquanto
-# analyticsEndpoint não estiver no hugo.toml principal.
+# Vale só no `hugo server`, que envia as visitas de teste para o Worker publicado.
+# O site publicado não coleta métricas enquanto analyticsEndpoint não estiver
+# no hugo.toml principal.
 [params]
-  analyticsEndpoint = "http://localhost:8787/e"
+  analyticsEndpoint = "https://stats.adilton.com/e"

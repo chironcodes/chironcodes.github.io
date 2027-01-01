@@ -10,7 +10,8 @@ routes = [{ pattern = "stats.adilton.com", custom_domain = true }]
 crons = ["17 6 * * *"]
 
 [vars]
-ALLOWED_ORIGINS = "https://chironcodes.github.io"
+# localhost é o `hugo server`, usado para testar contra este Worker.
+ALLOWED_ORIGINS = "https://chironcodes.github.io,http://localhost:1313"
 IP_RETENTION_DAYS = "30"
 # Login do painel no Cloudflare Access. Não são segredos. Vazios, o painel fica fechado.
 ACCESS_TEAM = "cantos42"
