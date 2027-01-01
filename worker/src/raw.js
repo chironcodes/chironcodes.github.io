@@ -1,40 +1,36 @@
 import { BOT } from "./bots.js";
+import { fail, filterForm, optionQueries, readFilters, WHERE } from "./filters.js";
 import { esc, page } from "./page.js";
 
 const MAX_ROWS = 10000; // por arquivo, para caber nos limites do plano gratuito
 const PREVIEW = 50;
 const COLUMNS = ["id", "ts_utc", "ts_brasilia", "type", "path", "target", "suspected_bot", "session", "visitor", "visit_number",
   "seconds", "scroll", "utm_source", "utm_medium", "utm_campaign", "utm_content", "ad_click", "referrer", "referrer_url",
-  "ip", "asn", "isp", "country", "region", "city", "postal_code", "latitude", "longitude", "timezone", "language",
+  "ip", "asn", "isp", "country", "region", "city", "postal_code", "latitude", "longitude", "lat_long", "timezone", "language",
   "device", "model", "os", "os_version", "browser", "browser_version", "screen", "theme", "load_ms", "error", "view"];
-const SELECT = COLUMNS.map((c) => ({ ts_utc: "ts AS ts_utc", ts_brasilia: "datetime(ts, '-3 hours') AS ts_brasilia", suspected_bot: `${BOT} AS suspected_bot` })[c] ?? c);
-// As datas do filtro são dias de Brasília; o banco guarda UTC.
-const WHERE = "WHERE ts >= datetime(?1, '+3 hours') AND ts < datetime(?2, '+1 day', '+3 hours')";
-
-const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v ?? "") && new Date(`${v}T00:00Z`).toJSON()?.startsWith(v) === true;
-const today = (offset = 0) => new Date(Date.now() - 3 * 36e5 + offset * 864e5).toISOString().slice(0, 10);
+const SELECT = COLUMNS.map((c) => ({ ts_utc: "ts AS ts_utc", ts_brasilia: "datetime(ts, '-3 hours') AS ts_brasilia", suspected_bot: `${BOT} AS suspected_bot`, lat_long: "latitude || ',' || longitude AS lat_long" })[c] ?? c);
 
 export function csvCell(value) {
   if (value == null) return "";
   let s = String(value);
+  if (/^-?[\d.]+,-?[\d.]+$/.test(s)) return `"${s}"`; // lat_long pode começar com "-"
   // Texto enviado por visitantes não pode virar fórmula ao abrir no Excel.
   if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 }
 
-const fail = (message, status) => new Response(message, { status, headers: { "Cache-Control": "no-store" } });
-
 export async function raw(url, env) {
-  const from = url.searchParams.get("de") ?? today(-29);
-  const to = url.searchParams.get("ate") ?? today();
+  const filter = readFilters(url);
+  if (filter.error) return fail(filter.error);
+  const { from, to } = filter;
   const format = url.searchParams.get("formato");
-  if (!isDate(from) || !isDate(to) || from > to) return fail("Período inválido. Use datas AAAA-MM-DD, com a inicial antes da final.", 400);
-  if (format && !["csv", "json"].includes(format)) return fail("Formato inválido. Use csv ou json.", 400);
+  if (format && !["csv", "json"].includes(format)) return fail("Formato inválido. Use csv ou json.");
 
-  const query = (sql) => env.DB.prepare(sql).bind(from, to);
-  const [count, data] = await env.DB.batch([
+  const query = (sql) => env.DB.prepare(sql).bind(...filter.values);
+  const [count, data, ...options] = await env.DB.batch([
     query(`SELECT COUNT(*) AS total FROM events ${WHERE}`),
     query(`SELECT ${SELECT} FROM events ${WHERE} ORDER BY id ${format ? "" : "DESC"} LIMIT ${format ? MAX_ROWS : PREVIEW}`),
+    ...optionQueries(env, filter),
   ]);
   const total = count.results[0].total;
   const rows = data.results;
@@ -51,7 +47,7 @@ export async function raw(url, env) {
     });
   }
 
-  const link = (f) => `<a href="?de=${from}&ate=${to}&formato=${f}">Baixar ${f.toUpperCase()}</a>`;
+  const link = (f) => `<a href="?${esc(filter.params)}&#38;formato=${f}">Baixar ${f.toUpperCase()}</a>`;
   const download = !total
     ? "Nada para baixar."
     : total > MAX_ROWS
@@ -60,9 +56,8 @@ export async function raw(url, env) {
   return page(
     "Dados brutos",
     `<nav><a href="/painel">← Métricas</a></nav>
-<div class="cards"><section><form><label>De <input type="date" name="de" value="${from}" required></label>
-<label>Até <input type="date" name="ate" value="${to}" required></label><button>Filtrar</button></form></section>
-<section><b>${total}</b> registros no período<br>${download}</section></div>
+${filterForm(filter, options)}
+<section><b>${total}</b> registros com esses filtros<br>${download}</section>
 <section><h2>Prévia: ${rows.length} mais recentes</h2><div class="scroll"><table><tr>${COLUMNS.map((c) => `<th>${c}`).join("")}</tr>
 ${rows.map((r) => `<tr>${COLUMNS.map((c) => `<td>${esc(r[c])}`).join("")}</tr>`).join("")}</table></div></section>`,
   );

@@ -1,9 +1,10 @@
 import { hasAccess } from "./access.js";
 import { collect } from "./collect.js";
+import { journey } from "./journey.js";
 import { panel } from "./panel.js";
 import { raw } from "./raw.js";
 
-const PRIVATE = { "/painel": panel, "/painel/raw": raw };
+const PRIVATE = { "/painel": panel, "/painel/raw": raw, "/painel/jornada": journey };
 
 export default {
   async fetch(request, env) {

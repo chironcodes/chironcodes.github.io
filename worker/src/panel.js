@@ -80,7 +80,7 @@ export async function panel(url, env) {
   const link = (d, b, label, on) => `<a href="?dias=${d}${b ? "&robos=1" : ""}"${on ? ' class="on"' : ""}>${label}</a>`;
   return page(
     "Métricas do site",
-    `<nav>${PERIODS.map((d) => link(d, bots, d === 1 ? "24 h" : `${d} dias`, d === days)).join("")}<a href="/painel/raw">Dados brutos</a></nav>
+    `<nav>${PERIODS.map((d) => link(d, bots, d === 1 ? "24 h" : `${d} dias`, d === days)).join("")}<a href="/painel/jornada">Jornadas</a><a href="/painel/raw">Dados brutos</a></nav>
 <p>${hidden[0].total} eventos de possíveis robôs ${bots ? "incluídos" : "escondidos"}. ${link(days, !bots, bots ? "Esconder" : "Mostrar")}</p>
 <div class="cards">${card("Visitas", t.visits, `${t.views} páginas vistas`)}${card("Visitantes", t.visitors, "navegadores diferentes")}
 ${card("Cliques", t.clicks)}${card("IPs diferentes", t.ips, `IPs são apagados após ${esc(env.IP_RETENTION_DAYS)} dias`)}</div>
