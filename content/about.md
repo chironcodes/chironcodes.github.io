@@ -5,6 +5,6 @@ draft: false
 ---
 ... a Computer Science student engaged in a platonic relationship with tech and its community.
 
-I'm currently learning about `data engineering` and the `data-driven culture`.
+I'm currently learning about `data engineering` and `data-driven culture`.
 
-Want to get in touch? Let me take you [⛺home](/) then.
+Want to get in touch? Let me take you [⛺ home](/) then.
