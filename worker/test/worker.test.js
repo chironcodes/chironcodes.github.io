@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasAccess } from "../src/access.js";
-import { parseAgent, parseEvent } from "../src/collect.js";
+import { parseAgent, parseEvent, versions } from "../src/collect.js";
 import { csvCell } from "../src/raw.js";
 
 const env = { ACCESS_TEAM: "time", ACCESS_AUD: "aud-certo" };
@@ -42,7 +42,7 @@ test("eventos inválidos são recusados", () => {
 
 test("reconhece o app do Instagram", () => {
   const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Mobile/15E148 Instagram 350.0";
-  assert.deepEqual(parseAgent(ua), { browser: "Instagram (app)", os: "iOS", device: "Celular" });
+  assert.deepEqual(parseAgent(ua), { browser: "Instagram (app)", os: "iOS", device: "Celular", browser_version: "350.0", os_version: "18.0" });
 });
 
 test("CSV escapa separadores e fórmulas", () => {
@@ -50,4 +50,27 @@ test("CSV escapa separadores e fórmulas", () => {
   assert.equal(csvCell(-3), "-3");
   assert.equal(csvCell('a,"b"'), '"a,""b"""');
   assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
+});
+
+test("campos novos são validados", () => {
+  const view = crypto.randomUUID();
+  const e = parseEvent(JSON.stringify({ type: "visit", path: "/", view, session: "x", language: "pt-BR", screen: "<b>", theme: "dark",
+    ad_click: "outro", referrer_url: "https://a.com/p?token=1", visit_number: -2, webdriver: "sim" }));
+  assert.equal(e.view, view);
+  assert.equal(e.session, null);
+  assert.equal(e.language, "pt-BR");
+  assert.equal(e.screen, null);
+  assert.equal(e.ad_click, null);
+  assert.equal(e.referrer_url, "https://a.com/p");
+  assert.equal(e.visit_number, null);
+  assert.equal(e.webdriver, 0);
+  assert.equal(parseEvent('{"type":"leave"}'), null);
+  assert.deepEqual(parseEvent(JSON.stringify({ type: "leave", view, seconds: 1e9, scroll: 400 })),
+    { type: "leave", view, seconds: 86400, scroll: 100, load_ms: null, error: null });
+});
+
+test("versões do app e do Windows 11", () => {
+  const hint = { browser_version: "143.0.1", os_version: "15.0.0" };
+  assert.deepEqual(versions(hint, { browser: "Chrome", os: "Windows" }), { browser_version: "143.0.1", os_version: "11" });
+  assert.deepEqual(versions(hint, { browser: "Instagram (app)", browser_version: "350.0", os: "Android" }), { browser_version: "350.0", os_version: "15.0.0" });
 });

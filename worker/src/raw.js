@@ -1,10 +1,13 @@
+import { BOT } from "./bots.js";
 import { esc, page } from "./page.js";
 
 const MAX_ROWS = 10000; // por arquivo, para caber nos limites do plano gratuito
 const PREVIEW = 50;
-const COLUMNS = ["id", "ts_utc", "ts_brasilia", "type", "path", "target", "utm_source", "utm_medium", "utm_campaign",
-  "referrer", "ip", "country", "region", "city", "isp", "browser", "os", "device"];
-const SELECT = COLUMNS.map((c) => ({ ts_utc: "ts AS ts_utc", ts_brasilia: "datetime(ts, '-3 hours') AS ts_brasilia" })[c] ?? c);
+const COLUMNS = ["id", "ts_utc", "ts_brasilia", "type", "path", "target", "suspected_bot", "session", "visitor", "visit_number",
+  "seconds", "scroll", "utm_source", "utm_medium", "utm_campaign", "utm_content", "ad_click", "referrer", "referrer_url",
+  "ip", "asn", "isp", "country", "region", "city", "postal_code", "latitude", "longitude", "timezone", "language",
+  "device", "model", "os", "os_version", "browser", "browser_version", "screen", "theme", "load_ms", "error", "view"];
+const SELECT = COLUMNS.map((c) => ({ ts_utc: "ts AS ts_utc", ts_brasilia: "datetime(ts, '-3 hours') AS ts_brasilia", suspected_bot: `${BOT} AS suspected_bot` })[c] ?? c);
 // As datas do filtro são dias de Brasília; o banco guarda UTC.
 const WHERE = "WHERE ts >= datetime(?1, '+3 hours') AND ts < datetime(?2, '+1 day', '+3 hours')";
 
