@@ -30,7 +30,7 @@ HUGO_PARAMS_ANALYTICSENDPOINT=http://localhost:8787/e hugo server -s ..   # em o
 O Worker já está em `stats.adilton.com`, com o banco `site-stats`. Para
 atualizar: `npx wrangler login` e `npm run deploy`.
 
-Em `/painel/raw` dá para filtrar por data, robô, sistema, aparelho e
+Em `/painel/jornada` está o caminho de cada visitante, em ordem. Em `/painel/raw` dá para filtrar por data, robô, sistema, aparelho e
 país e baixar os dados em CSV ou JSON (até
 10.000 registros por arquivo).
 

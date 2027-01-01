@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasAccess } from "../src/access.js";
 import { parseAgent, parseEvent, versions } from "../src/collect.js";
+import { groupJourneys } from "../src/journey.js";
 import { csvCell } from "../src/raw.js";
 
 const env = { ACCESS_TEAM: "time", ACCESS_AUD: "aud-certo" };
@@ -75,4 +76,18 @@ test("versões do app e do Windows 11", () => {
   const hint = { browser_version: "143.0.1", os_version: "15.0.0" };
   assert.deepEqual(versions(hint, { browser: "Chrome", os: "Windows" }), { browser_version: "143.0.1", os_version: "11" });
   assert.deepEqual(versions(hint, { browser: "Instagram (app)", browser_version: "350.0", os: "Android" }), { browser_version: "350.0", os_version: "15.0.0" });
+});
+
+test("jornadas ficam em ordem e separadas por usuário e visita", () => {
+  const e = (user, session, ts, path) => ({ user, session, ts: `2027-01-01 ${ts}`, path, type: "visit" });
+  const result = groupJourneys([
+    e("a", "s1", "10:00:00", "/"),
+    e("1.1.1.1", null, "10:00:01", "/x"),
+    e("a", "s1", "10:00:05", "/about/"),
+    e("a", "s2", "10:01:00", "/"),
+    e("1.1.1.1", null, "10:20:00", "/y"),
+    e("1.1.1.1", null, "11:00:00", "/z"),
+  ]);
+  const paths = result.map((u) => [u.user, u.visits.map((v) => v.steps.map((s) => s.path))]);
+  assert.deepEqual(paths, [["1.1.1.1", [["/x", "/y"], ["/z"]]], ["a", [["/", "/about/"], ["/"]]]]);
 });
