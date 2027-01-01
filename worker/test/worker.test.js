@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasAccess } from "../src/access.js";
 import { parseAgent, parseEvent, versions } from "../src/collect.js";
-import { groupJourneys } from "../src/journey.js";
+import { groupJourneys, network, userKey } from "../src/journey.js";
 import { csvCell } from "../src/raw.js";
 
 const env = { ACCESS_TEAM: "time", ACCESS_AUD: "aud-certo" };
@@ -90,4 +90,17 @@ test("jornadas ficam em ordem e separadas por usuário e visita", () => {
   ]);
   const paths = result.map((u) => [u.user, u.visits.map((v) => v.steps.map((s) => s.path))]);
   assert.deepEqual(paths, [["1.1.1.1", [["/x", "/y"], ["/z"]]], ["a", [["/", "/about/"], ["/"]]]]);
+});
+
+test("sem visitor, agrupa por rede, aparelho, sistema, navegador e dia", () => {
+  const base = { visitor: null, ip: "1.1.1.1", device: "Celular", os: "iOS", browser: "Safari", ts: "2027-01-01 12:00:00" };
+  const same = (change) => userKey({ ...base, ...change }) === userKey(base);
+  assert.equal(same({ ts: "2027-01-02 02:59:59" }), true); // ainda é dia 1 em Brasília
+  for (const change of [{ ts: "2027-01-02 03:00:00" }, { ip: "1.1.1.2" }, { device: "Tablet" }, { os: "Android" }, { browser: "Chrome" }])
+    assert.equal(same(change), false);
+  assert.equal(userKey({ ...base, visitor: "v" }), "v");
+  assert.equal(userKey({ ...base, ip: null }), null);
+  assert.equal(network("2804:14c:1:2:aaaa:b:c:d"), network("2804:14c:1:2::9"));
+  assert.notEqual(network("2804:14c:1:2::9"), network("2804:14c:1:3::9"));
+  assert.equal(network("2804:14c::1"), "2804:14c:0:0::/64");
 });
