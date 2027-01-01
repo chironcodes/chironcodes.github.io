@@ -1,5 +1,6 @@
-# Endereço oficial. adilton.com redireciona para cá (regra no Cloudflare).
-baseURL = "https://chironcodes.github.io/"
+# Endereço oficial, configurado em Settings > Pages no GitHub, que hospeda o site.
+# chironcodes.github.io e adilton.com redirecionam para cá.
+baseURL = "https://www.adilton.com/"
 locale = "en-us"
 title = "Adilton Cantos"
 theme = "hello-friend-ng"
