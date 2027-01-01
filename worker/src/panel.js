@@ -1,4 +1,5 @@
-const esc = (v) => String(v ?? "—").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { esc, page } from "./page.js";
+
 const PERIODS = [1, 7, 30, 90, 365];
 const LOCAL = "'-3 hours'"; // horário de Brasília
 
@@ -43,17 +44,9 @@ export async function panel(url, env) {
   ).map((r) => r.results);
 
   const { visits, clicks, ips } = totals[0];
-  const html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta name="robots" content="noindex"><title>Métricas do site</title><style>
-:root{color-scheme:dark}body{margin:0 auto;max-width:1100px;padding:24px;background:#232425;color:#a9a9b3;font:15px/1.5 system-ui,sans-serif}
-h1{font-size:24px}h2{font-size:15px;margin:0 0 10px}h1,h2,b{color:#e6e6ea}a{color:inherit;margin-right:12px}a.on{color:#fe5186}
-.cards,.grid{display:grid;gap:16px;margin:20px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-section{background:#2b2c2e;border-radius:8px;padding:16px;min-width:0}.num{font-size:32px;color:#e6e6ea}
-.bar{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;margin:3px 0;border-radius:4px;background:linear-gradient(90deg,#fe518640 var(--w),transparent 0)}
-.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #3b3d42;white-space:nowrap}.empty{margin:0;opacity:.6}</style>
-<h1>Métricas do site</h1>
-<nav>${PERIODS.map((d) => `<a href="?dias=${d}"${d === days ? ' class="on"' : ""}>${d === 1 ? "24 h" : `${d} dias`}</a>`).join("")}</nav>
+  return page(
+    "Métricas do site",
+    `<nav>${PERIODS.map((d) => `<a href="?dias=${d}"${d === days ? ' class="on"' : ""}>${d === 1 ? "24 h" : `${d} dias`}</a>`).join("")}<a href="/painel/raw">Dados brutos</a></nav>
 <div class="cards"><section>Páginas vistas<div class="num">${visits}</div></section><section>Cliques<div class="num">${clicks}</div></section>
 <section>IPs diferentes<div class="num">${ips}</div><small>IPs são apagados após ${esc(env.IP_RETENTION_DAYS)} dias</small></section></div>
 <div class="grid"><section><h2>Páginas vistas por dia</h2>${bars(daily)}</section>
@@ -75,12 +68,6 @@ ${recent
       .map((v) => `<td>${esc(v)}`)
       .join("")}</tr>`,
   )
-  .join("")}</table></div></section></html>`;
-  return new Response(html, {
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
-    },
-  });
+  .join("")}</table></div></section>`,
+  );
 }

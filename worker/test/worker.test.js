@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasAccess } from "../src/access.js";
 import { parseAgent, parseEvent } from "../src/collect.js";
+import { csvCell } from "../src/raw.js";
 
 const env = { ACCESS_TEAM: "time", ACCESS_AUD: "aud-certo" };
 const alg = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
@@ -42,4 +43,11 @@ test("eventos inválidos são recusados", () => {
 test("reconhece o app do Instagram", () => {
   const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Mobile/15E148 Instagram 350.0";
   assert.deepEqual(parseAgent(ua), { browser: "Instagram (app)", os: "iOS", device: "Celular" });
+});
+
+test("CSV escapa separadores e fórmulas", () => {
+  assert.equal(csvCell(null), "");
+  assert.equal(csvCell(-3), "-3");
+  assert.equal(csvCell('a,"b"'), '"a,""b"""');
+  assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
 });
