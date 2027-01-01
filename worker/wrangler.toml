@@ -12,9 +12,9 @@ crons = ["17 6 * * *"]
 [vars]
 ALLOWED_ORIGINS = "https://chironcodes.github.io"
 IP_RETENTION_DAYS = "30"
-# Preenchidos ao criar o login do painel no Cloudflare Access. Vazios, o painel fica fechado.
-ACCESS_TEAM = ""
-ACCESS_AUD = ""
+# Login do painel no Cloudflare Access. Não são segredos. Vazios, o painel fica fechado.
+ACCESS_TEAM = "cantos42"
+ACCESS_AUD = "590ea20d7c6bfefae586f90045beeda42faf0dc82750f8ed5b0ec60f8482d509"
 
 [[d1_databases]]
 binding = "DB"

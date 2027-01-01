@@ -24,11 +24,10 @@ http://localhost:8787/painel. `npm test` roda os testes.
 O Worker já está em `stats.adilton.com`, com o banco `site-stats`. Para
 atualizar: `npx wrangler login` e `npm run deploy`.
 
+O painel exige login pelo Cloudflare Access (`ACCESS_TEAM` e `ACCESS_AUD`).
+
 Falta, nesta ordem:
 
-1. Proteger `stats.adilton.com/painel` no Cloudflare Access, preencher
-   `ACCESS_TEAM` e `ACCESS_AUD` em `wrangler.toml` e publicar de novo. Sem eles,
-   o painel nega todo acesso.
-2. Incluir no site o aviso de consentimento e a página de privacidade.
-3. Só então definir `analyticsEndpoint = "https://stats.adilton.com/e"` em
+1. Incluir no site o aviso de consentimento e a página de privacidade.
+2. Só então definir `analyticsEndpoint = "https://stats.adilton.com/e"` em
    `[params]` no `hugo.toml` da raiz.
