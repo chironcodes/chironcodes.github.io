@@ -50,6 +50,8 @@ test("CSV escapa separadores e fórmulas", () => {
   assert.equal(csvCell(-3), "-3");
   assert.equal(csvCell('a,"b"'), '"a,""b"""');
   assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
+  assert.equal(csvCell("-12.97,-38.5"), '"-12.97,-38.5"');
+  assert.equal(csvCell("-1,-cmd()"), `"'-1,-cmd()"`);
 });
 
 test("campos novos são validados", () => {

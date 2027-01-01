@@ -7,7 +7,7 @@ section{background:#2b2c2e;border-radius:8px;padding:16px;min-width:0}.num{font-
 .bar{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;margin:3px 0;border-radius:4px;background:linear-gradient(90deg,#fe518640 var(--w),transparent 0)}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #3b3d42;white-space:nowrap}.empty{margin:0;opacity:.6}
-label{margin-right:12px}input,button{font:inherit;color:#e6e6ea;background:#3b3d42;border:0;border-radius:4px;padding:6px 10px}button{cursor:pointer}`;
+section+section{margin-top:16px}form{display:flex;flex-wrap:wrap;gap:12px;align-items:center}input,select,button{font:inherit;color:#e6e6ea;background:#3b3d42;border:0;border-radius:4px;padding:6px 10px}button{cursor:pointer}`;
 
 export const page = (title, body) =>
   new Response(
