@@ -1,0 +1,51 @@
+# Endereço oficial. adilton.com redireciona para cá (regra no Cloudflare).
+baseURL = "https://chironcodes.github.io/"
+locale = "en-us"
+title = "Adilton Cantos"
+theme = "hello-friend-ng"
+copyright = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>'
+
+[taxonomies]
+  tag = "tags"
+  series = "series"
+
+[params]
+  title = "Adilton Cantos"
+  subtitle = "Home"
+  author = "Adilton Cantos"
+  description = "homepage and blog"
+  homeSubtitle = "...is coding while you're reading this."
+  keywords = "Adilton Cantos, chironcodes, data engineering"
+  images = ["og-image.png"]
+  themeColor = "#252627"
+  enableGlobalLanguageMenu = false
+  dateform = "Jan 2, 2006"
+  dateformShort = "Jan 2"
+  dateformNum = "2006-01-02"
+  dateformNumTime = "2006-01-02 15:04"
+
+[params.favicon]
+  mask = "#252627"
+  msapplication = "#252627"
+
+[params.logo]
+  logoText = "127.0.0.1"
+  logoHomeLink = "/"
+
+[[params.social]]
+  name = "linkedin"
+  url = "https://www.linkedin.com/in/adiltoncantos"
+[[params.social]]
+  name = "github"
+  url = "https://github.com/chironcodes"
+[[params.social]]
+  name = "email"
+  url = "mailto:contato@cantos42.com"
+[[params.social]]
+  name = "twitter"
+  url = "https://twitter.com/chironcodes"
+
+[[menus.main]]
+  identifier = "about"
+  name = "About"
+  url = "/about/"

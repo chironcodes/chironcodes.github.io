@@ -1,0 +1,29 @@
+{{- /* Sobrescreve o head do tema, que usa recursos removidos do Hugo atual. */ -}}
+{{- $desc := .Site.Params.homeSubtitle -}}
+{{- if not .IsHome -}}
+    {{- $desc = .Description | default (.Summary | plainify | htmlUnescape) | default .Site.Params.description -}}
+{{- end -}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="author" content="{{ .Params.author | default .Site.Params.author }}">
+<meta name="description" content="{{ $desc }}">
+<meta name="keywords" content="{{ delimit (append (.Params.tags | default slice) (slice .Site.Params.keywords)) ", " }}">
+<meta name="robots" content="noodp">
+<meta name="theme-color" content="{{ .Site.Params.themeColor }}">
+<link rel="canonical" href="{{ .Permalink }}">
+
+<title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} :: {{ .Site.Title }}{{ end }}{{ with .Site.Params.subtitle }} — {{ . }}{{ end }}</title>
+
+{{ $opts := dict "transpiler" "dartsass" "targetPath" "main.css" "outputStyle" "compressed" "silenceDeprecations" (slice "import" "global-builtin") }}
+{{ with resources.Get "scss/main.scss" | css.Sass $opts | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{ end }}
+
+{{ partial "favicons.html" . }}
+{{ partial "opengraph.html" . }}
+{{ partial "twitter_cards.html" . }}
+{{ partial "schema.html" . }}
+
+{{ with .OutputFormats.Get "rss" }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
+{{ end }}
